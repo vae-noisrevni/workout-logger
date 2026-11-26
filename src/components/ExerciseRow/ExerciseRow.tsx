@@ -1,3 +1,4 @@
+import { exerciseGradient } from '@/theme/exerciseGradient';
 import { Text } from '@/components/Typography/Typography';
 import { ScalePressable } from '@/components/ScalePressable/ScalePressable';
 // src/components/ExerciseRow/ExerciseRow.tsx
@@ -33,7 +34,7 @@ export function ExerciseRow({ exercise, colors, onPress, onDelete, onToggleFavor
                 <View
                     style={[
                         styles.colorBar,
-                        { backgroundColor: exercise.color },
+                        exerciseGradient(exercise.color),
                     ]}
                 />
 

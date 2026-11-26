@@ -1,3 +1,4 @@
+import { exerciseGradient } from '@/theme/exerciseGradient';
 import { primaryButton } from '@/theme/primaryButton';
 import { headingFont } from '@/theme/typography';
 import { Text } from '@/components/Typography/Typography';
@@ -172,7 +173,7 @@ export default function WorkoutPreviewScreen() {
                         <View
                             style={[
                                 styles.colorBar,
-                                { backgroundColor: ex.color },
+                                exerciseGradient(ex.color),
                             ]}
                         />
                         <View style={styles.body}>

@@ -1,3 +1,4 @@
+import { exerciseGradient } from '@/theme/exerciseGradient';
 import { Text } from '@/components/Typography/Typography';
 import { ScalePressable } from '@/components/ScalePressable/ScalePressable';
 // src/components/ExerciseSquare/ExerciseSquare.tsx
@@ -19,7 +20,7 @@ export function ExerciseSquare({ exercise, onPress }: Props) {
             onPress={() => onPress(exercise)}
             accessibilityRole="button"
             pressedScale={0.94}
-            style={[styles.square, { backgroundColor: exercise.color }]}
+            style={[styles.square, exerciseGradient(exercise.color)]}
         >
             <>
                 <View style={styles.iconWrap}>

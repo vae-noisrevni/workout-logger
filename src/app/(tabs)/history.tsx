@@ -1,3 +1,4 @@
+import { exerciseGradient } from '@/theme/exerciseGradient';
 import { Text } from '@/components/Typography/Typography';
 import { ListSearchHeader } from '@/components/ListSearchHeader/ListSearchHeader';
 import { FlatList } from 'react-native-gesture-handler';
@@ -213,7 +214,7 @@ export default function HistoryScreen() {
                                         key={ex.id}
                                         style={[
                                             styles.dot,
-                                            { backgroundColor: ex.color },
+                                            exerciseGradient(ex.color),
                                         ]}
                                     />
                                 ))}

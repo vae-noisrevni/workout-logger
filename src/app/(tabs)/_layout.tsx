@@ -2,7 +2,7 @@ import { bodyFonts, headingFont } from '@/theme/typography';
 //src/app/(tabs)/_layout.tsx
 import { ThemeToggle } from "@/components/ThemeToggle/ThemeToggle";
 import { useTheme } from "@/theme/ThemeContext";
-import { Ionicons } from "@expo/vector-icons";
+import { TabIcon } from "@/components/TabIcon/TabIcon";
 import { Tabs } from "expo-router";
 
 export default function TabsLayout() {
@@ -34,7 +34,7 @@ export default function TabsLayout() {
           tabBarAccessibilityLabel: "Тренировка",
           headerRight: () => <ThemeToggle />,
           tabBarIcon: ({ focused }) => (
-            <Ionicons name="barbell-outline" size={26} color={iconColor(focused)} />
+            <TabIcon name="barbell-outline" focused={focused} color={iconColor(focused)} accent={colors.accent} />
           ),
         }}
       />
@@ -45,7 +45,7 @@ export default function TabsLayout() {
           tabBarAccessibilityLabel: "Упражнения",
           headerRight: () => <ThemeToggle />,
           tabBarIcon: ({ focused }) => (
-            <Ionicons name="list-outline" size={26} color={iconColor(focused)} />
+            <TabIcon name="list-outline" focused={focused} color={iconColor(focused)} accent={colors.accent} />
           ),
         }}
       />
@@ -56,7 +56,7 @@ export default function TabsLayout() {
           tabBarAccessibilityLabel: "История",
           headerRight: () => <ThemeToggle />,
           tabBarIcon: ({ focused }) => (
-            <Ionicons name="time-outline" size={26} color={iconColor(focused)} />
+            <TabIcon name="time-outline" focused={focused} color={iconColor(focused)} accent={colors.accent} />
           ),
         }}
       />
@@ -67,12 +67,12 @@ export default function TabsLayout() {
           tabBarAccessibilityLabel: "Статистика",
           headerRight: () => <ThemeToggle />,
           tabBarIcon: ({ focused }) => (
-            <Ionicons name="stats-chart-outline" size={26} color={iconColor(focused)} />
+            <TabIcon name="stats-chart-outline" focused={focused} color={iconColor(focused)} accent={colors.accent} />
           ),
         }}
       />
       <Tabs.Screen name="presets" options={{ title: "Пресеты", tabBarAccessibilityLabel: "Пресеты", headerRight: () => <ThemeToggle />,
-        tabBarIcon: ({ color }) => <Ionicons name="albums-outline" color={typeof color === 'string' ? color : colors.textPrimary} size={26} /> }} />
+        tabBarIcon: ({ focused }) => <TabIcon name="albums-outline" focused={focused} color={iconColor(focused)} accent={colors.accent} /> }} />
 
     </Tabs>
   );

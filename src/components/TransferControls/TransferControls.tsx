@@ -1,5 +1,5 @@
 import { Text } from '@/components/Typography/Typography';
-import {useEffect,useRef} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {View} from 'react-native';
 import {useQueryClient} from '@tanstack/react-query';
 import {useTransfer} from '@/hooks/useTransfer';
@@ -31,16 +31,22 @@ export function useTransferActions(mode:'presets'|'all'){
     return {
         pending: transfer.pending,
         actions: [
-            { id: 'export', icon: 'arrow-up-outline' as const, title: mode === 'all' ? 'Экспорт всех данных' : 'Экспорт пресетов', disabled: transfer.pending, onPress: exportFile },
-            { id: 'import', icon: 'arrow-down-outline' as const, title: mode === 'all' ? 'Восстановить все данные' : 'Импорт пресетов', disabled: transfer.pending, onPress: importFile },
+            { id: 'export', icon: 'document-text-outline' as const, title: mode === 'all' ? 'Экспорт всех данных' : 'Экспорт пресетов', disabled: transfer.pending, onPress: exportFile },
+            { id: 'import', icon: 'document-attach-outline' as const, title: mode === 'all' ? 'Восстановить все данные' : 'Импорт пресетов', disabled: transfer.pending, onPress: importFile },
         ],
     };
 }
 export function TransferControls({mode}:{mode:'presets'|'all'}){
     const colors = useTheme();
     const { actions, pending } = useTransferActions(mode);
+    const [pendingDelayed, setPendingDelayed] = useState(false);
+    useEffect(() => {
+        const timer = setTimeout(() => setPendingDelayed(pending), pending ? 400 : 0);
+        return () => clearTimeout(timer);
+    }, [pending]);
+    const showPending = pending && pendingDelayed;
     return <View style={{gap:8}}>
-        {actions.map(({id,icon,title,disabled,onPress})=><Action key={id} icon={icon} title={title} selected disabled={disabled} onPress={onPress}/>)}
-        {pending&&<Text style={{color:colors.textSecondary}}>Обработка данных…</Text>}
+        {actions.map(({id,icon,title,disabled,onPress})=><Action key={id} icon={icon} title={title} selected alignStart pressAnimation={false} dimWhenDisabled={showPending} disabled={disabled} onPress={onPress}/>)}
+        {showPending&&<Text style={{color:colors.textSecondary}}>Обработка данных…</Text>}
     </View>;
 }

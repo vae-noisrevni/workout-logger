@@ -1,3 +1,4 @@
+import { exerciseGradient } from '@/theme/exerciseGradient';
 import { Text } from '@/components/Typography/Typography';
 import type { ReactNode } from 'react';
 import { WeightValue } from '@/components/WeightValue/WeightValue';
@@ -26,7 +27,7 @@ export function WorkoutCard({ exercise, colors, onPress, onRemove, dragHandle }:
             ]}
         >
             <View
-                style={[styles.colorBar, { backgroundColor: exercise.color }]}
+                style={[styles.colorBar, exerciseGradient(exercise.color)]}
             />
 
             <View style={styles.body}>
@@ -58,7 +59,6 @@ export function WorkoutCard({ exercise, colors, onPress, onRemove, dragHandle }:
                     </Pressable>
                 </View>
 
-                {!!exercise.comment && <Text style={{ color: colors.textSecondary }}>{exercise.comment}</Text>}
                 {!exercise.sets.length && <Text style={{ color: colors.textSecondary }}>Добавьте первый подход</Text>}
                 <View style={styles.setsList}>
                     {exercise.sets.map((set, index) => (

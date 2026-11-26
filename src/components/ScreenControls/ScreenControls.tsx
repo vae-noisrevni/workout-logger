@@ -7,16 +7,16 @@ import { StyleSheet, View, type TextInputProps } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/theme/ThemeContext';
 
-export function Action({ title, onPress, disabled = false, danger = false, selected = false, icon, grow = false }: {
+export function Action({ title, onPress, disabled = false, danger = false, selected = false, icon, grow = false, alignStart = false, dimWhenDisabled = true, pressAnimation = true }: {
     title: string; onPress: () => void; disabled?: boolean; danger?: boolean; selected?: boolean;
-    icon?: keyof typeof Ionicons.glyphMap; grow?: boolean;
+    icon?: keyof typeof Ionicons.glyphMap; grow?: boolean; alignStart?: boolean; dimWhenDisabled?: boolean; pressAnimation?: boolean;
 }) {
     const colors = useTheme();
-    return <ScalePressable accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ disabled, selected }} disabled={disabled} onPress={onPress}
+    return <ScalePressable accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ disabled, selected }} disabled={disabled} onPress={onPress} pressedScale={pressAnimation ? 0.96 : 1}
         style={{ padding: icon ? 10 : grow ? 8 : 12, minHeight: 44, flex: grow ? 1 : undefined,
-            justifyContent: 'center', alignItems: icon || grow ? 'center' : undefined, flexDirection: icon ? 'row' : undefined, gap: icon ? 8 : undefined, borderRadius: 12, borderWidth: 1,
+            justifyContent: alignStart ? 'flex-start' : 'center', alignItems: icon || grow ? 'center' : undefined, flexDirection: icon ? 'row' : undefined, gap: icon ? 8 : undefined, borderRadius: 12, borderWidth: 1,
             ...(selected ? primaryButton(colors) : { backgroundColor: colors.surface }),
-            borderColor: danger ? colors.danger : selected ? colors.accent : colors.border, opacity: disabled ? 0.4 : 1 }}>
+            borderColor: danger ? colors.danger : selected ? colors.accent : colors.border, opacity: disabled && dimWhenDisabled ? 0.4 : 1 }}>
         {icon && <Ionicons name={icon} size={20} color={danger ? colors.danger : selected ? colors.textInverse : colors.textPrimary} />}
         <Text style={{ flexShrink: 1, textAlign: grow ? 'center' : undefined, color: danger ? colors.danger : selected ? colors.textInverse : colors.textPrimary, fontWeight: '600' }}>{title}</Text>
     </ScalePressable>;

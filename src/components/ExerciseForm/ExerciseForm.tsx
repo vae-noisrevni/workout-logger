@@ -1,3 +1,4 @@
+import { exerciseGradient } from '@/theme/exerciseGradient';
 import { primaryButton } from '@/theme/primaryButton';
 import { Text } from '@/components/Typography/Typography';
 import { ScalePressable } from '@/components/ScalePressable/ScalePressable';
@@ -110,7 +111,7 @@ export function ExerciseForm({ mode, colors, onSubmit, onCancel, pending }: Prop
                             style={[
                                 styles.colorCircle,
                                 {
-                                    backgroundColor: c,
+                                    ...exerciseGradient(c),
                                     borderColor: selected
                                         ? colors.textPrimary
                                         : 'transparent',
