@@ -13,6 +13,7 @@ function harness(initialSql = '') {
         getAllAsync: async (sql,args=[]) => sqlite.prepare(sql).all(...args),
         getAllSync: (sql, args = []) => sqlite.prepare(sql).all(...args),
         getFirstSync: (sql, args = []) => sqlite.prepare(sql).get(...args) ?? null,
+        getFirstAsync: async (sql, args = []) => sqlite.prepare(sql).get(...args) ?? null,
         runSync: (sql, args = []) => {
             const result = sqlite.prepare(sql).run(...args);
             return { changes: Number(result.changes), lastInsertRowId: Number(result.lastInsertRowid) };

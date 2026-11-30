@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 700">
+  <path d="
+    M110 160
+    C105 175 102 200 110 225
+    C120 250 138 265 150 268
+    C145 240 140 210 135 185
+    C130 168 120 160 110 160
+    Z
+  " fill="#E11D48"/>
+  <path d="
+    M190 160
+    C195 175 198 200 190 225
+    C180 250 162 265 150 268
+    C155 240 160 210 165 185
+    C170 168 180 160 190 160
+    Z
+  " fill="#E11D48"/>
+  <!-- light accents -->
+  <path d="M120 175 Q140 205 148 230" fill="none" stroke="#FECDD3" stroke-width="3" opacity="0.45"/>
+  <path d="M180 175 Q160 205 152 230" fill="none" stroke="#FECDD3" stroke-width="3" opacity="0.45"/>
+</svg>

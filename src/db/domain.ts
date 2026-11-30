@@ -2,7 +2,7 @@ import { databaseApi } from '@/db/api';
 import type { Exercise, CreateExerciseInput, UpdateExerciseInput } from '@/types/exercise';
 import type { Workout, CreateWorkoutInput, ImportedWorkout, WorkoutExercise, WorkoutSet } from '@/types/workouts';
 import type { WorkoutPreset } from '@/types/presets';
-import type { BodyWeightEntry } from '@/types/bodyWeight';
+import { measurementFields, type BodyWeightEntry, type BodyWeightValues, type MeasurementKey } from '@/types/bodyWeight';
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { resolveDate, dateKey } from '@/utils/date';
 
@@ -107,10 +107,38 @@ export async function insertPreset(db:SQLiteDatabase,input:Pick<WorkoutPreset,'n
 export const presetDb={list:()=>databaseApi.transaction(db=>readPresets(db)),save:(input:Pick<WorkoutPreset,'name'|'exercises'>&{id?:number})=>databaseApi.transaction((db)=>insertPreset(db,input,input.id)),
     remove:(id:number)=>databaseApi.transaction(async(db)=>{await db.runAsync('UPDATE workout_presets SET archived=1 WHERE id=?',[id]);})};
 export const bodyWeightDb={
-    list:async()=> (await databaseApi.all<BodyWeightEntry>('SELECT id,date,weight_kg FROM body_weight_entries')).sort((a,b)=>dateKey(b.date).localeCompare(dateKey(a.date))),
-    save:({date,weight,id}:{date:string;weight:number;id?:number})=>databaseApi.transaction(async(db)=>{
+    list:async()=> (await databaseApi.all<BodyWeightEntry>('SELECT * FROM body_weight_entries')).sort((a,b)=>dateKey(b.date).localeCompare(dateKey(a.date))),
+    save:({date,values,id}:{date:string;values:BodyWeightValues;id?:number})=>databaseApi.transaction(async(db)=>{
         const key=dateKey(date);
-        if(!key||key>dateKey(new Date().toISOString())||!Number.isFinite(weight)||weight<=0) throw new Error('Укажите корректную дату не позже сегодняшней и положительный вес');
-        if(id!==undefined) await db.runAsync('UPDATE body_weight_entries SET date=?,weight_kg=? WHERE id=?',[key,weight,id]);
-        else await db.runAsync('INSERT INTO body_weight_entries(date,weight_kg) VALUES(?,?)',[key,weight]);
-    }),remove:(id:number)=>databaseApi.transaction(async(db)=>{await db.runAsync('DELETE FROM body_weight_entries WHERE id=?',[id]);})};
+        const fields=measurementFields.map(field=>field.key);
+        if(!key||key>dateKey(new Date().toISOString())||!fields.some(field=>values[field]!==null)||fields.some(field=>values[field]!==null&&(!Number.isFinite(values[field])||values[field]!<=0))) throw new Error('Укажите корректную дату и хотя бы один положительный показатель');
+        if(id!==undefined) {
+            const current=await db.getFirstAsync<BodyWeightEntry>('SELECT * FROM body_weight_entries WHERE id=?',[id]);
+            if(!current) throw new Error('Замер не найден');
+            const changed=fields.filter(field=>current[field]!==values[field]);
+            const updates=[...(current.date!==key?['date=?']:[]),...changed.map(field=>`${field}=?`)];
+            if(updates.length) await db.runAsync(`UPDATE body_weight_entries SET ${updates.join(',')} WHERE id=?`,[...(current.date!==key?[key]:[]),...changed.map(field=>values[field]),id]);
+        } else await db.runAsync(`INSERT INTO body_weight_entries(date,${fields.join(',')}) VALUES(?,${fields.map(()=>'?').join(',')})`,[key,...fields.map(field=>values[field])]);
+    }),
+    saveMeasurement:({date,value,field,id}:{date:string;value:number;field:MeasurementKey;id?:number})=>databaseApi.transaction(async(db)=>{
+        const key=dateKey(date);
+        if(!measurementFields.some(item=>item.key===field)||!key||key>dateKey(new Date().toISOString())||!Number.isFinite(value)||value<=0) throw new Error('Укажите корректную дату и положительное значение');
+        const source=id===undefined?null:await db.getFirstAsync<BodyWeightEntry>('SELECT * FROM body_weight_entries WHERE id=?',[id]);
+        if(id!==undefined&&(!source||source[field]===null)) throw new Error('Замер не найден');
+        const target=await db.getFirstAsync<BodyWeightEntry>('SELECT * FROM body_weight_entries WHERE date=?',[key]);
+        if(target&&target.id!==id&&target[field]!==null) throw new Error('На эту дату уже есть замер этого показателя');
+        if(source&&source.date!==key) {
+            if(measurementFields.some(item=>item.key!==field&&source[item.key]!==null)) await db.runAsync(`UPDATE body_weight_entries SET ${field}=NULL WHERE id=?`,[source.id]);
+            else await db.runAsync('DELETE FROM body_weight_entries WHERE id=?',[source.id]);
+        }
+        if(target) await db.runAsync(`UPDATE body_weight_entries SET ${field}=? WHERE id=?`,[value,target.id]);
+        else await db.runAsync(`INSERT INTO body_weight_entries(date,${field}) VALUES(?,?)`,[key,value]);
+    }),
+    removeMeasurement:({id,field}:{id:number;field:MeasurementKey})=>databaseApi.transaction(async(db)=>{
+        if(!measurementFields.some(item=>item.key===field)) throw new Error('Неизвестный показатель');
+        const entry=await db.getFirstAsync<BodyWeightEntry>('SELECT * FROM body_weight_entries WHERE id=?',[id]);
+        if(!entry||entry[field]===null) throw new Error('Замер не найден');
+        if(measurementFields.some(item=>item.key!==field&&entry[item.key]!==null)) await db.runAsync(`UPDATE body_weight_entries SET ${field}=NULL WHERE id=?`,[id]);
+        else await db.runAsync('DELETE FROM body_weight_entries WHERE id=?',[id]);
+    }),
+    remove:(id:number)=>databaseApi.transaction(async(db)=>{await db.runAsync('DELETE FROM body_weight_entries WHERE id=?',[id]);})};

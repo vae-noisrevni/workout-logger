@@ -85,6 +85,24 @@ export async function initializeDatabase(): Promise<void> {
     CREATE INDEX IF NOT EXISTS workout_exercises_exercise_idx ON workout_exercises(exercise_id, workout_id);
   `);
 
+    const bodyColumns = await dbInstance.getAllAsync<{ name: string; notnull: number }>('PRAGMA table_info(body_weight_entries)');
+    if (!bodyColumns.some((column) => column.name === 'chest_cm')) {
+        await dbInstance.withTransactionAsync(async () => {
+            await dbInstance!.execAsync(`
+                CREATE TABLE body_measurements_new (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL UNIQUE,
+                    weight_kg REAL CHECK(weight_kg > 0), chest_cm REAL CHECK(chest_cm > 0),
+                    waist_cm REAL CHECK(waist_cm > 0), hips_cm REAL CHECK(hips_cm > 0),
+                    biceps_cm REAL CHECK(biceps_cm > 0), thigh_cm REAL CHECK(thigh_cm > 0),
+                    calf_cm REAL CHECK(calf_cm > 0)
+                );
+                INSERT INTO body_measurements_new(id,date,weight_kg) SELECT id,date,weight_kg FROM body_weight_entries;
+                DROP TABLE body_weight_entries;
+                ALTER TABLE body_measurements_new RENAME TO body_weight_entries;
+            `);
+        });
+    }
+
     const exerciseEntryColumns = await dbInstance.getAllAsync<{ name: string }>('PRAGMA table_info(workout_exercises)');
     if (!exerciseEntryColumns.some((c) => c.name === 'comment')) {
         await dbInstance.execAsync("ALTER TABLE workout_exercises ADD COLUMN comment TEXT NOT NULL DEFAULT ''");

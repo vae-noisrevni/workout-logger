@@ -1,7 +1,7 @@
 import type {Exercise} from '@/types/exercise';
 import type {WorkoutPreset} from '@/types/presets';
 import type {CreateWorkoutInput} from '@/types/workouts';
-import type {BodyWeightEntry} from '@/types/bodyWeight';
+import {measurementFields,type BodyWeightEntry,type BodyWeightValues} from '@/types/bodyWeight';
 import {dateKey,resolveDate} from './date';
 import {parseExercises} from './exerciseTransfer';
 
@@ -76,8 +76,10 @@ export function parseDataFile(source:string,kind:DataFile['kind']):DataFile{
     const bodyWeight=array(root.bodyWeight,'замеры').map((item,index)=>{
         const entry=object(item,`замер ${index+1}`);const rawDate=text(entry.date,'дата замера');const date=dateKey(rawDate);
         if(!date||date>dateKey(new Date().toISOString()))fail(`замер ${index+1}: дата «${rawDate}»`);
-        const weight_kg=finite(entry.weight_kg,'вес тела');if(weight_kg===0)fail('нулевой вес тела');
-        return {id:id(entry.id,'ID замера'),date,weight_kg};
+        const values={} as BodyWeightValues;
+        for(const field of measurementFields) { const raw=entry[field.key]; const value=raw==null?null:finite(raw,field.label); if(value===0)fail(`нулевое значение: ${field.label}`); values[field.key]=value; }
+        if(!measurementFields.some(field=>values[field.key]!==null))fail('пустой замер');
+        return {id:id(entry.id,'ID замера'),date,...values};
     });unique(bodyWeight.map(e=>e.id),'замеров');if(new Set(bodyWeight.map(e=>e.date)).size!==bodyWeight.length)fail('несколько замеров на одну дату');
     return {kind,version:1,exportedAt,exercises,presets,workouts,bodyWeight};
 }

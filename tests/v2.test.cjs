@@ -42,7 +42,7 @@ test('Общий бэкап сохраняет связи дублей, комм
             {name:'Турник',comment:'После отдыха',sets:[{reps:5,weight:2.125}]},
         ]}]);
         await workoutService.import(parseWorkouts(legacy,'json'));
-        await bodyWeightService.save({date:'23.02.2026',weight:78.65});
+        await bodyWeightService.save({date:'23.02.2026',values:{weight_kg:78.65,chest_cm:null,waist_cm:null,hips_cm:null,biceps_cm:null,thigh_cm:null,calf_cm:null}});
         const transfer=h.load('src/services/transfer').transferService;
         const original=await transfer.export('workout-logger-backup');
         const source=JSON.stringify(original);await transfer.restore(source);

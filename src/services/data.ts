@@ -1,6 +1,7 @@
 import { exerciseDb, workoutDb, presetDb, bodyWeightDb } from '@/db/domain';
 import type { CreateExerciseInput, UpdateExerciseInput } from '@/types/exercise';
 import type { CreateWorkoutInput, ImportedWorkout } from '@/types/workouts';
+import type { BodyWeightValues, MeasurementKey } from '@/types/bodyWeight';
 import type { WorkoutPreset } from '@/types/presets';
 
 // Сервис — граница сценария; SQL и соединение остаются в объекте доступа к БД.
@@ -24,6 +25,8 @@ export const presetService = {
 };
 export const bodyWeightService = {
     list: () => bodyWeightDb.list(),
-    save: (input: { date: string; weight: number; id?: number }) => bodyWeightDb.save(input),
+    save: (input: { date: string; values: BodyWeightValues; id?: number }) => bodyWeightDb.save(input),
+    saveMeasurement: (input: { date: string; value: number; field: MeasurementKey; id?: number }) => bodyWeightDb.saveMeasurement(input),
+    removeMeasurement: (input: { id: number; field: MeasurementKey }) => bodyWeightDb.removeMeasurement(input),
     remove: (id: number) => bodyWeightDb.remove(id),
 };

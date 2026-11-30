@@ -1,5 +1,7 @@
 import { Text } from '@/components/Typography/Typography';
-import { Field, Heading } from "@/components/ScreenControls/ScreenControls";
+import { exerciseGradient } from '@/theme/exerciseGradient';
+import { headingFont } from '@/theme/typography';
+import { Field } from "@/components/ScreenControls/ScreenControls";
 import { SetEditor } from "@/components/SetEditor/SetEditor";
 import { ThemeSheet } from "@/components/ThemeSheet/ThemeSheet";
 import { useLastResult } from "@/hooks/useDataQueries";
@@ -39,7 +41,9 @@ export const SetsSheet = forwardRef<SetsSheetRef, Props>(function SetsSheet(
   if (!exercise) return null;
   return (
     <ThemeSheet onClose={() => setId(null)}>
-      <Heading>{exercise.name}</Heading>
+      <View style={[styles.exerciseHeader, exerciseGradient(exercise.color)]}>
+        <View style={styles.exerciseHeaderShade}><Text style={{ color: "#fff", fontSize: 18, fontFamily: headingFont }}>{exercise.name}</Text></View>
+      </View>
       {best && previous ? (
         <View
           style={[
@@ -98,6 +102,8 @@ export const SetsSheet = forwardRef<SetsSheetRef, Props>(function SetsSheet(
 });
 
 const styles = StyleSheet.create({
+  exerciseHeader: { borderRadius: 12, overflow: "hidden" },
+  exerciseHeaderShade: { backgroundColor: "rgba(0,0,0,0.58)", paddingHorizontal: 14, paddingVertical: 12 },
   previous: { padding: 12, borderWidth: 1, borderRadius: 12, gap: 6 },
   previousHeader: {
     flexDirection: "row",

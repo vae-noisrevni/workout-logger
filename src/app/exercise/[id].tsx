@@ -5,15 +5,18 @@ import { Text } from '@/components/Typography/Typography';
 import { useExerciseData, useWorkoutData } from '@/hooks/useDataQueries';
 import { useTheme } from '@/theme/ThemeContext';
 import { headingFont } from '@/theme/typography';
+import { exerciseGradient } from '@/theme/exerciseGradient';
 import { formatWorkoutDate } from '@/utils/date';
 import { bestSetForMetric, displayNumber, type ExerciseMetric } from '@/utils/stats';
 import { Ionicons } from '@expo/vector-icons';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function ExerciseProgressScreen() {
     const colors = useTheme();
+    const insets = useSafeAreaInsets();
     const { id } = useLocalSearchParams<{ id: string }>();
     const exercises = useExerciseData();
     const workouts = useWorkoutData();
@@ -39,8 +42,17 @@ export default function ExerciseProgressScreen() {
 
     return <View style={{ flex: 1, backgroundColor: colors.background }}>
         <Stack.Screen options={{ headerShown: true, title: exercise?.name ?? 'Прогресс упражнения',
-            headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.textPrimary,
-            headerTitleStyle: { fontFamily: headingFont, fontSize: 17 }, headerShadowVisible: false }} />
+            header: ({ navigation }) => <View style={exercise ? exerciseGradient(exercise.color) : { backgroundColor: colors.surfaceElevated }}>
+                <View style={[styles.screenHeader, { paddingTop: insets.top, backgroundColor: exercise ? 'rgba(0,0,0,0.35)' : 'transparent' }]}>
+                    <Pressable accessibilityRole="button" accessibilityLabel="Назад" onPress={() => navigation.canGoBack() ? navigation.goBack() : router.replace('/(tabs)/stats')}
+                        style={styles.backButton}>
+                        <Ionicons name="arrow-back" size={24} color={exercise ? '#fff' : colors.textPrimary} />
+                    </Pressable>
+                    <Text numberOfLines={1} style={[styles.screenTitle, { color: exercise ? '#fff' : colors.textPrimary }]}>
+                        {exercise?.name ?? 'Прогресс упражнения'}
+                    </Text>
+                </View>
+            </View> }} />
         <FlatList data={sessions} keyExtractor={(item) => String(item.id)} contentContainerStyle={styles.list}
             ListEmptyComponent={<Text style={{ color: error ? colors.danger : colors.textSecondary }}>{status}</Text>}
             ListHeaderComponent={sessions.length ? <View style={styles.header}>
@@ -95,6 +107,9 @@ export default function ExerciseProgressScreen() {
 }
 
 const styles = StyleSheet.create({
+    screenHeader: { flexDirection: 'row', alignItems: 'center', minHeight: 56 },
+    backButton: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center' },
+    screenTitle: { flex: 1, paddingRight: 16, fontFamily: headingFont, fontSize: 17, textShadowColor: 'rgba(0,0,0,0.65)', textShadowRadius: 4 },
     list: { padding: 16, paddingBottom: 32, gap: 10 },
     header: { gap: 16, paddingBottom: 4 },
     filters: { flexDirection: 'row', gap: 8 },

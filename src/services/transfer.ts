@@ -1,7 +1,7 @@
 import {databaseApi} from '@/db/api';
 import {readExercises,readWorkouts,readPresets,insertExercise,insertPreset,insertWorkout} from '@/db/domain';
 import {parseDataFile,serializeDataFile,type DataFile} from '@/utils/dataTransfer';
-import type {BodyWeightEntry} from '@/types/bodyWeight';
+import {measurementFields,type BodyWeightEntry} from '@/types/bodyWeight';
 const normalize=(name:string)=>name.trim().toLowerCase();
 export const transferService={
     export: async (kind:DataFile['kind'])=>{
@@ -10,7 +10,7 @@ export const transferService={
             const used=new Set(presets.flatMap(p=>p.exercise_ids));
             const exercises=(await readExercises(db)).filter(e=>kind==='workout-logger-backup'||used.has(e.id));
             const workouts=kind==='workout-logger-backup'?(await readWorkouts(db)).map(w=>({...w,exercises:w.exercises.map(e=>({exercise_id:e.exercise_id,comment:e.comment,sets:e.sets.map(({reps,weight})=>({reps,weight}))}))})):[];
-            const bodyWeight=kind==='workout-logger-backup'?await db.getAllAsync<BodyWeightEntry>('SELECT id,date,weight_kg FROM body_weight_entries ORDER BY date DESC'):[];
+            const bodyWeight=kind==='workout-logger-backup'?await db.getAllAsync<BodyWeightEntry>('SELECT * FROM body_weight_entries ORDER BY date DESC'):[];
             return {kind,version:1,exportedAt:new Date().toISOString(),exercises,presets,workouts,bodyWeight};
         });
         if (kind === 'workout-logger-presets') parseDataFile(serializeDataFile(file), kind);
@@ -57,7 +57,7 @@ export const transferService={
                 await db.runAsync('INSERT INTO workouts(id,name,date,comment,preset_id,preset_name) VALUES(?,?,?,?,?,?)',[workout.id,workout.name,workout.date,workout.comment,workout.preset_id??null,workout.preset_name??null]);
                 await insertWorkout(db,workout,workout.id);
             }
-            for(const entry of file.bodyWeight)await db.runAsync('INSERT INTO body_weight_entries(id,date,weight_kg) VALUES(?,?,?)',[entry.id,entry.date,entry.weight_kg]);
+            for(const entry of file.bodyWeight) { const fields=measurementFields.map(field=>field.key); await db.runAsync(`INSERT INTO body_weight_entries(id,date,${fields.join(',')}) VALUES(?,?,${fields.map(()=>'?').join(',')})`,[entry.id,entry.date,...fields.map(field=>entry[field])]); }
         });
     },
 };

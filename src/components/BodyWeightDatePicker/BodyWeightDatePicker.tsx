@@ -1,11 +1,10 @@
-import { ScalePressable } from '@/components/ScalePressable/ScalePressable';
 import { Text } from '@/components/Typography/Typography';
 import { useTheme, useThemeMode } from '@/theme/ThemeContext';
 import { dateKey, formatWorkoutDate, resolveDate, todayInputDate } from '@/utils/date';
 import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Keyboard, Platform, StyleSheet, View } from 'react-native';
+import { Keyboard, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 export function BodyWeightDatePicker({ value, onChange, disabled }: {
     value: string;
@@ -37,7 +36,7 @@ export function BodyWeightDatePicker({ value, onChange, disabled }: {
     return <View style={styles.group}>
         <Text style={[styles.label, { color: colors.textSecondary }]}>Дата замера</Text>
         {Platform.OS === 'ios' ? picker : <>
-            <ScalePressable accessibilityRole="button" accessibilityLabel={`Дата замера, ${formatWorkoutDate(value)}`}
+            <Pressable accessibilityRole="button" accessibilityLabel={`Дата замера, ${formatWorkoutDate(value)}`}
                 disabled={disabled} onPress={() => { Keyboard.dismiss(); setOpen(true); }}
                 style={[styles.trigger, { backgroundColor: colors.surfaceElevated, borderColor: colors.border }]}>
                 <Ionicons name="calendar-outline" size={20} color={colors.textSecondary} />
@@ -45,7 +44,7 @@ export function BodyWeightDatePicker({ value, onChange, disabled }: {
                     {value === today ? `Сегодня, ${formatWorkoutDate(value)}` : formatWorkoutDate(value)}
                 </Text>
                 <Ionicons name="chevron-down" size={16} color={colors.textSecondary} />
-            </ScalePressable>
+            </Pressable>
             {open && picker}
         </>}
     </View>;

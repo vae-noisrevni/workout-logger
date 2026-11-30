@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 700">
+  <defs>
+    <linearGradient id="bodyBaseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8B93A0"/>
+      <stop offset="45%" stop-color="#6B7280"/>
+      <stop offset="100%" stop-color="#4B5563"/>
+    </linearGradient>
+    <linearGradient id="bodyShade" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#9CA3AF" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#6B7280" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#374151" stop-opacity="0.4"/>
+    </linearGradient>
+    <radialGradient id="headGrad" cx="50%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#A1A8B3"/>
+      <stop offset="100%" stop-color="#6B7280"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Head -->
+  <ellipse cx="150" cy="62" rx="38" ry="46" fill="url(#headGrad)"/>
+  <!-- Subtle neck -->
+  <path d="M128 100 C132 118 168 118 172 100 L168 130 C165 142 135 142 132 130 Z" fill="#7A8494"/>
+
+  <!-- Torso + shoulders + hips (single continuous form) -->
+  <path d="
+    M92 145
+    C70 155 58 180 62 210
+    C66 245 78 280 85 310
+    C90 340 95 365 105 385
+    C112 400 125 415 140 422
+    L160 422
+    C175 415 188 400 195 385
+    C205 365 210 340 215 310
+    C222 280 234 245 238 210
+    C242 180 230 155 208 145
+    C195 138 180 135 165 133
+    C155 132 145 132 135 133
+    C120 135 105 138 92 145
+    Z
+  " fill="url(#bodyBaseGrad)"/>
+
+  <!-- Soft volume overlay on torso -->
+  <path d="
+    M105 155
+    C95 175 92 210 98 250
+    C104 290 112 330 122 360
+    C130 380 140 400 150 410
+    C160 400 170 380 178 360
+    C188 330 196 290 202 250
+    C208 210 205 175 195 155
+    C180 145 160 142 150 142
+    C140 142 120 145 105 155
+    Z
+  " fill="url(#bodyShade)" opacity="0.55"/>
+
+  <!-- Chest definition (subtle) -->
+  <path d="M110 175 C120 195 140 205 150 205 C160 205 180 195 190 175 C185 210 170 230 150 232 C130 230 115 210 110 175 Z" fill="#5B6575" opacity="0.25"/>
+  <path d="M118 185 Q150 215 182 185" fill="none" stroke="#4B5563" stroke-width="1.2" opacity="0.35"/>
+
+  <!-- Abdominal suggestion -->
+  <path d="M130 250 Q150 270 170 250" fill="none" stroke="#4B5563" stroke-width="1" opacity="0.3"/>
+  <path d="M128 280 Q150 295 172 280" fill="none" stroke="#4B5563" stroke-width="1" opacity="0.25"/>
+  <path d="M130 310 Q150 322 170 310" fill="none" stroke="#4B5563" stroke-width="1" opacity="0.2"/>
+
+  <!-- Left arm -->
+  <path d="
+    M92 155
+    C70 165 55 190 52 230
+    C48 275 55 320 65 360
+    C70 380 78 400 88 415
+    C95 425 105 428 112 420
+    C118 412 115 400 110 385
+    C100 350 92 310 95 270
+    C98 235 105 200 115 175
+    C110 165 100 158 92 155
+    Z
+  " fill="url(#bodyBaseGrad)"/>
+  <!-- Left biceps volume -->
+  <ellipse cx="78" cy="250" rx="18" ry="32" fill="#5B6575" opacity="0.22" transform="rotate(-12 78 250)"/>
+
+  <!-- Right arm -->
+  <path d="
+    M208 155
+    C230 165 245 190 248 230
+    C252 275 245 320 235 360
+    C230 380 222 400 212 415
+    C205 425 195 428 188 420
+    C182 412 185 400 190 385
+    C200 350 208 310 205 270
+    C202 235 195 200 185 175
+    C190 165 200 158 208 155
+    Z
+  " fill="url(#bodyBaseGrad)"/>
+  <!-- Right biceps volume -->
+  <ellipse cx="222" cy="250" rx="18" ry="32" fill="#5B6575" opacity="0.22" transform="rotate(12 222 250)"/>
+
+  <!-- Left thigh -->
+  <path d="
+    M105 400
+    C90 420 82 460 85 510
+    C88 550 95 580 105 600
+    C112 612 125 618 135 610
+    C142 602 140 585 138 560
+    C135 520 130 470 128 430
+    C125 410 115 400 105 400
+    Z
+  " fill="url(#bodyBaseGrad)"/>
+  <!-- Left thigh volume -->
+  <ellipse cx="112" cy="500" rx="22" ry="55" fill="#5B6575" opacity="0.2" transform="rotate(-5 112 500)"/>
+
+  <!-- Right thigh -->
+  <path d="
+    M195 400
+    C210 420 218 460 215 510
+    C212 550 205 580 195 600
+    C188 612 175 618 165 610
+    C158 602 160 585 162 560
+    C165 520 170 470 172 430
+    C175 410 185 400 195 400
+    Z
+  " fill="url(#bodyBaseGrad)"/>
+  <!-- Right thigh volume -->
+  <ellipse cx="188" cy="500" rx="22" ry="55" fill="#5B6575" opacity="0.2" transform="rotate(5 188 500)"/>
+
+  <!-- Left calf -->
+  <path d="
+    M108 600
+    C100 620 98 650 105 675
+    C110 688 122 692 132 685
+    C138 678 136 660 134 640
+    C132 620 125 605 118 600
+    C115 598 110 598 108 600
+    Z
+  " fill="url(#bodyBaseGrad)"/>
+  <ellipse cx="118" cy="640" rx="14" ry="28" fill="#5B6575" opacity="0.22"/>
+
+  <!-- Right calf -->
+  <path d="
+    M192 600
+    C200 620 202 650 195 675
+    C190 688 178 692 168 685
+    C162 678 164 660 166 640
+    C168 620 175 605 182 600
+    C185 598 190 598 192 600
+    Z
+  " fill="url(#bodyBaseGrad)"/>
+  <ellipse cx="182" cy="640" rx="14" ry="28" fill="#5B6575" opacity="0.22"/>
+
+  <!-- Simple feet -->
+  <ellipse cx="120" cy="685" rx="22" ry="10" fill="#6B7280"/>
+  <ellipse cx="180" cy="685" rx="22" ry="10" fill="#6B7280"/>
+
+  <!-- Hands (simplified) -->
+  <ellipse cx="105" cy="425" rx="14" ry="18" fill="#7A8494" transform="rotate(-25 105 425)"/>
+  <ellipse cx="195" cy="425" rx="14" ry="18" fill="#7A8494" transform="rotate(25 195 425)"/>
+</svg>
