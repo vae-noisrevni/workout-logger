@@ -2,7 +2,6 @@ import { exerciseGradient } from '@/theme/exerciseGradient';
 import { Text } from '@/components/Typography/Typography';
 import { ScalePressable } from '@/components/ScalePressable/ScalePressable';
 // src/components/ExerciseRow/ExerciseRow.tsx
-import { EXERCISE_TYPE_ICONS } from '@/constants/exerciseIcons';
 import type { ThemeColors } from '@/theme/colors';
 import type { Exercise } from '@/types/exercise';
 import { EXERCISE_TYPE_LABELS } from '@/types/exercise';
@@ -41,11 +40,6 @@ export function ExerciseRow({ exercise, colors, onPress, onDelete, onToggleFavor
                 <Pressable accessibilityRole="button" accessibilityLabel={`Редактировать упражнение ${exercise.name}`}
                     onPress={onPress} style={styles.body}>
                     <View style={styles.headerRow}>
-                        <Ionicons
-                            name={EXERCISE_TYPE_ICONS[exercise.type]}
-                            size={16}
-                            color={colors.textSecondary}
-                        />
                         <Text
                             numberOfLines={1}
                             style={[styles.name, { color: colors.textPrimary }]}
@@ -105,12 +99,11 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         borderRadius: 12,
-        borderWidth: 1,
         marginBottom: 8,
         overflow: 'hidden',
     },
     progress: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: 4 },
-    colorBar: { width: 5, alignSelf: 'stretch' },
+    colorBar: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 4 },
     body: { flex: 1, padding: 14, gap: 6 },
     headerRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     name: { flex: 1, fontSize: 16, fontWeight: '600' },

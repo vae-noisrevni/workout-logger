@@ -1,6 +1,5 @@
 import { MeasurementLineChart } from '@/components/MeasurementLineChart/MeasurementLineChart';
 import { Action, Heading, Panel } from '@/components/ScreenControls/ScreenControls';
-import { ScalePressable } from '@/components/ScalePressable/ScalePressable';
 import { Text } from '@/components/Typography/Typography';
 import { useExerciseData, useWorkoutData } from '@/hooks/useDataQueries';
 import { useTheme } from '@/theme/ThemeContext';
@@ -11,6 +10,7 @@ import { bestSetForMetric, displayNumber, type ExerciseMetric } from '@/utils/st
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
+import Animated, { ReduceMotion, useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -76,7 +76,7 @@ export default function ExerciseProgressScreen() {
             renderItem={({ item }) => {
                 const open = expanded === item.id;
                 return <Panel>
-                    <ScalePressable accessibilityRole="button" accessibilityState={{ expanded: open }}
+                    <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }}
                         onPress={() => setExpanded(open ? null : item.id)} style={styles.sessionHeader}>
                         <View style={styles.sessionInfo}>
                             <Text style={{ color: colors.textPrimary, fontWeight: '600' }}>{item.name}</Text>
@@ -87,8 +87,8 @@ export default function ExerciseProgressScreen() {
                                     : 'Нет подходов'}
                             </Text>
                         </View>
-                        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color={colors.textSecondary} />
-                    </ScalePressable>
+                        <HistoryChevron open={open} color={colors.textSecondary} />
+                    </Pressable>
                     {open && item.entries.map((entry, index) => <View key={entry.id} style={[styles.detail, { borderColor: colors.border }]}>
                         {item.entries.length > 1 && <Text style={{ color: colors.textSecondary }}>Запись {index + 1}</Text>}
                         {!!entry.comment.trim() && <Text style={{ color: colors.textPrimary }}>{entry.comment}</Text>}
@@ -104,6 +104,11 @@ export default function ExerciseProgressScreen() {
             }}
         />
     </View>;
+}
+
+function HistoryChevron({ open, color }: { open: boolean; color: string }) {
+    const style = useAnimatedStyle(() => ({ transform: [{ rotate: withSpring(open ? '180deg' : '0deg', { reduceMotion: ReduceMotion.System }) }] }));
+    return <Animated.View style={style}><Ionicons name="chevron-down" size={20} color={color} /></Animated.View>;
 }
 
 const styles = StyleSheet.create({

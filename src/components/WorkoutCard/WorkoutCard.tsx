@@ -3,7 +3,7 @@ import { Text } from '@/components/Typography/Typography';
 import type { ReactNode } from 'react';
 import { WeightValue } from '@/components/WeightValue/WeightValue';
 // src/components/WorkoutCard/WorkoutCard.tsx
-import { EXERCISE_TYPE_ICONS } from '@/constants/exerciseIcons';
+import { EXERCISE_TYPE_LABELS } from '@/types/exercise';
 import type { ThemeColors } from '@/theme/colors';
 import { ResolvedDraftExercise } from '@/utils/resolveDraft';
 import { Ionicons } from '@expo/vector-icons';
@@ -32,19 +32,13 @@ export function WorkoutCard({ exercise, colors, onPress, onRemove, dragHandle }:
 
             <View style={styles.body}>
                 <View style={styles.header}>
-                    {/* Иконка типа */}
-                    <Ionicons
-                        name={EXERCISE_TYPE_ICONS[exercise.type]}
-                        size={18}
-                        color={colors.textSecondary}
-                    />
+                    {dragHandle}
                     <Text
                         numberOfLines={1}
                         style={[styles.name, { color: colors.textPrimary }]}
                     >
                         {exercise.name}
                     </Text>
-                    {dragHandle}
                     <Pressable
                         accessibilityLabel="Убрать упражнение"
                         onPress={onRemove}
@@ -59,6 +53,7 @@ export function WorkoutCard({ exercise, colors, onPress, onRemove, dragHandle }:
                     </Pressable>
                 </View>
 
+                <Text style={[styles.type, { color: colors.textSecondary }]}>{EXERCISE_TYPE_LABELS[exercise.type]}</Text>
                 {!exercise.sets.length && <Text style={{ color: colors.textSecondary }}>Добавьте первый подход</Text>}
                 <View style={styles.setsList}>
                     {exercise.sets.map((set, index) => (
@@ -98,7 +93,7 @@ export function WorkoutCard({ exercise, colors, onPress, onRemove, dragHandle }:
                 </View>
 
                 {exercise.comment?.trim() ? (
-                    <View style={styles.commentRow}>
+                    <View style={[styles.commentRow, { backgroundColor: colors.surfaceElevated }]}>
                         <Ionicons
                             name="chatbubble-outline"
                             size={14}
@@ -124,12 +119,11 @@ const styles = StyleSheet.create({
     card: {
         flexDirection: 'row',
         borderRadius: 14,
-        borderWidth: 1,
         marginBottom: 10,
         overflow: 'hidden',
     },
     colorBar: {
-        width: 5,
+        position: 'absolute', left: 0, top: 0, bottom: 0, width: 4,
     },
     body: {
         flex: 1,
@@ -149,9 +143,10 @@ const styles = StyleSheet.create({
     removeButton: {
         padding: 2,
     },
+    type: { fontSize: 12, marginTop: -8 },
     setsList: { gap: 6 },
-    commentRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
-    comment: { flex: 1, fontSize: 13, fontStyle: 'italic' },
+    commentRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, padding: 10, borderRadius: 10 },
+    comment: { flex: 1, fontSize: 13, lineHeight: 18 },
     setRow: {
         flexDirection: 'row',
         alignItems: 'center',

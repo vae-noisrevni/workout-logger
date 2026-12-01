@@ -21,11 +21,12 @@ interface HeaderAction {
     destructive?: boolean;
 }
 
-export function ListSearchHeader({ search, onSearchChange, placeholder, actions }: {
+export function ListSearchHeader({ search, onSearchChange, placeholder, actions, subtitle }: {
     search: string;
     onSearchChange: (value: string) => void;
     placeholder: string;
     actions: HeaderAction[];
+    subtitle?: string;
 }) {
     const colors = useTheme();
     const insets = useSafeAreaInsets();
@@ -63,7 +64,9 @@ export function ListSearchHeader({ search, onSearchChange, placeholder, actions 
         return { right, top, width, maxHeight: viewport.height - top - insets.bottom - 12 };
     })();
 
-    return <View style={styles.header}>
+    return <View>
+        {subtitle && <View style={[styles.subtitle, { backgroundColor: colors.surfaceElevated }]}><Ionicons name="bookmark" size={14} color={colors.accent} /><Text numberOfLines={1} style={{ color: colors.textPrimary, flex: 1, fontSize: 13, fontWeight: '600' }}>{subtitle}</Text></View>}
+        <View style={styles.header}>
         <View style={styles.search}>
             <SearchField value={search} onChangeText={onSearchChange} placeholder={placeholder} />
         </View>
@@ -73,6 +76,7 @@ export function ListSearchHeader({ search, onSearchChange, placeholder, actions 
                 style={[styles.trigger, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                 <Ionicons name="ellipsis-horizontal" size={22} color={colors.textPrimary} />
             </ScalePressable>
+        </View>
         </View>
         <Modal transparent visible={anchorBounds !== null} statusBarTranslucent onDismiss={runPendingAction} onRequestClose={close}>
             <View ref={overlay} collapsable={false} style={styles.overlay} accessibilityViewIsModal
@@ -100,6 +104,7 @@ export function ListSearchHeader({ search, onSearchChange, placeholder, actions 
 }
 
 const styles = StyleSheet.create({
+    subtitle: { marginHorizontal: 16, marginTop: 10, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, flexDirection: 'row', alignItems: 'center', gap: 8 },
     header: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, marginTop: 12, marginBottom: 8 },
     search: { flex: 1 },
     trigger: { width: 48, height: 48, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },

@@ -6,7 +6,7 @@ import { WeightValue } from '@/components/WeightValue/WeightValue';
 // src/app/workout/[id].tsx — просмотр тренировки из истории (только чтение)
 import { useDialog } from '@/components/ConfirmDialog/DialogProvider';
 import { useWorkouts } from '@/hooks/useWorkouts';
-import { EXERCISE_TYPE_ICONS } from '@/constants/exerciseIcons';
+import { EXERCISE_TYPE_LABELS } from '@/types/exercise';
 import { useOpenWorkoutInEditor } from '@/hooks/useOpenWorkoutInEditor';
 import { useTheme } from '@/theme/ThemeContext';
 import { formatLongDate } from '@/utils/date';
@@ -178,11 +178,6 @@ export default function WorkoutPreviewScreen() {
                         />
                         <View style={styles.body}>
                             <View style={styles.header}>
-                                <Ionicons
-                                    name={EXERCISE_TYPE_ICONS[ex.type]}
-                                    size={18}
-                                    color={colors.textSecondary}
-                                />
                                 <Text
                                     style={[
                                         styles.name,
@@ -192,6 +187,7 @@ export default function WorkoutPreviewScreen() {
                                     {ex.name}
                                 </Text>
                             </View>
+                            <Text style={{ color: colors.textSecondary, fontSize: 12 }}>{EXERCISE_TYPE_LABELS[ex.type]}</Text>
                             {ex.sets.map((s, i) => (
                                 <View key={s.id} style={styles.setRow}>
                                     <Text
@@ -231,7 +227,7 @@ export default function WorkoutPreviewScreen() {
                                 </View>
                             ))}
                             {ex.comment ? (
-                                <View style={styles.commentRow}>
+                                <View style={[styles.commentRow, { backgroundColor: colors.surfaceElevated }]}>
                                     <Ionicons
                                         name="chatbubble-outline"
                                         size={14}
@@ -285,10 +281,9 @@ const styles = StyleSheet.create({
     card: {
         flexDirection: 'row',
         borderRadius: 14,
-        borderWidth: 1,
         overflow: 'hidden',
     },
-    colorBar: { width: 5 },
+    colorBar: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 4 },
     body: { flex: 1, padding: 14, gap: 6 },
     header: {
         flexDirection: 'row',
@@ -308,10 +303,12 @@ const styles = StyleSheet.create({
     commentRow: {
         flexDirection: 'row',
         alignItems: 'flex-start',
-        gap: 6,
+        gap: 8,
+        padding: 10,
+        borderRadius: 10,
         marginTop: 4,
     },
-    comment: { flex: 1, fontSize: 13, fontStyle: 'italic' },
+    comment: { flex: 1, fontSize: 13, lineHeight: 18 },
     editButton: {
         flexDirection: 'row',
         alignItems: 'center',

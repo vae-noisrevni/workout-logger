@@ -175,7 +175,7 @@ export default function WorkoutScreen() {
             {draft.storageError && <Text style={{ color: colors.danger, marginHorizontal: 16 }}>{draft.storageError}</Text>}
             {!draft.hydrated && draft.storageError && <Action title="Повторить загрузку черновика" onPress={draft.retryRestore} />}
             {presetsError && <Text style={{ color: colors.danger, marginHorizontal: 16 }}>{presetsError}</Text>}
-            <ListSearchHeader search={search} onSearchChange={setSearch} placeholder="Поиск упражнений" actions={[
+            <ListSearchHeader subtitle={draft.origin ? `Пресет: ${draft.origin.preset_name}` : undefined} search={search} onSearchChange={setSearch} placeholder="Поиск упражнений" actions={[
                 { id: 'choose', icon: 'list-outline', title: 'Выбрать пресет', disabled: !draft.hydrated, onPress: () => { setWithoutSets(true); setPresetSheet('pick'); } },
                 { id: 'save', icon: 'bookmark-outline', title: 'Сохранить как пресет', disabled: !draft.hydrated || !resolvedDraft.length, onPress: () => setPresetSheet('create') },
                 ...(draft.hydrated && !draft.editing && draft.draft.length > 0 ? [{
@@ -183,7 +183,6 @@ export default function WorkoutScreen() {
                     onPress: () => dialog.show({ title: 'Очистить черновик?', message: 'Несохранённая тренировка будет удалена.', buttons: [{ text: 'Отмена', style: 'cancel' }, { text: 'Очистить', style: 'destructive', onPress: draft.reset }] }),
                 }] : []),
             ]} />
-            {draft.origin && <Text style={{ color: colors.textSecondary, marginHorizontal: 16, marginTop: 8 }}>Пресет: {draft.origin.preset_name}</Text>}
             {draft.editing && (
                 <View
                     style={[
